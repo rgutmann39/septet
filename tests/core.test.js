@@ -169,7 +169,7 @@ test('pruneExtras keeps puzzles with a word found in the last 14 days', () => {
   assert.deepEqual(pruneExtras(undefined, now), {});
 });
 
-test('missedWords ranks by times missed, then length, then alphabet', () => {
+test('missedWords ranks by times missed, then fewest found, then length, then alphabet', () => {
   const played = [
     { letters: 'pacilty', found: ['clap', 'typical'] },
     { letters: 'pacilty', found: ['clap', 'pact', 'not-a-word'] },
@@ -186,6 +186,12 @@ test('missedWords ranks by times missed, then length, then alphabet', () => {
     { word: 'tail', missed: 1, found: 0 },
   ]);
   assert.deepEqual(missedWords([], WORDS), []);
+
+  // Missed once each: the longer word, never found, outranks the shorter one.
+  const tie = [{ letters: 'pacilty', found: ['clap'] }, { letters: 'pacilty', found: ['clap', 'pact', 'capital'] },
+    { letters: 'catilyo', found: [] }];
+  assert.deepEqual(missedWords(tie, ['clap', 'pact', 'tail', 'coital']).map((row) => row.word),
+    ['coital', 'pact']);
 });
 
 test('missedWords agrees with createPuzzle on which words belong', () => {

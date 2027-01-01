@@ -144,7 +144,7 @@ export function hintTables(answers, found) {
  * The words missed most often across several puzzles. `played` is a list of
  * { letters, found }: a puzzle's letters, centre first, and the words found in
  * it. Returns [{ word, missed, found }] for every word missed at least once:
- * most missed first, then shortest, then alphabetical.
+ * most missed first, then least found, then shortest, then alphabetical.
  *
  * One pass over the dictionary, working out each word's letters once, so it
  * stays quick however many puzzles there are (no createPuzzle for each).
@@ -169,6 +169,7 @@ export function missedWords(played, dictionary) {
     if (missed) rows.push({ word, missed, found });
   }
   return rows.sort((a, b) => b.missed - a.missed
+    || a.found - b.found
     || a.word.length - b.word.length
     || (a.word < b.word ? -1 : 1));
 }
