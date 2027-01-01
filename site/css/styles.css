@@ -493,7 +493,7 @@ h1 {
   .board { grid-area: board; align-self: start; width: var(--board); margin: 0; }
   .tile { font-size: calc(var(--board) * 0.095); }
 
-  .card-figure { height: 100px; }
+  .word-card .card-figure:not([data-state="none"]) { height: 100px; }
   .card-body { max-height: calc(100dvh - 130px); overflow-y: auto; }
 }
 
@@ -654,6 +654,33 @@ kbd {
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
 .section-head h3 { margin: 0; }
 #extra-note { margin: 10px 0 0; }
+
+/* most missed */
+.missed-head, .missed-list li {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 4rem 4rem;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.missed-head {
+  position: sticky;
+  top: -14px; /* the dialog body's own top padding */
+  z-index: 1;
+  padding: 8px 0 6px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.missed-head span:nth-child(2) { padding-left: 4px; }
+.missed-head span:nth-child(n + 3), .missed-count { text-align: right; }
+.missed-list { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+/* The list can run to a couple of thousand rows: lay out only those in view. */
+.missed-list li { content-visibility: auto; contain-intrinsic-size: auto 40px; }
+.missed-list .word { border-bottom: 0; border-radius: 4px; }
+.missed-rank { color: var(--ink-soft); font-size: 0.85rem; }
+.missed-count:last-child { color: var(--ink-soft); }
+#missed-held { margin: 0 0 10px; }
 
 /* ----------------------------------------------------------- word card -- */
 
