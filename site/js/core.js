@@ -17,7 +17,7 @@ export const RANKS = [
   { name: 'Soloist', share: 0.33 },
   { name: 'Headliner', share: 0.42 },
   { name: 'Virtuoso', share: 0.55 },
-  { name: 'Maestro', share: 0.7 },
+  { name: 'Maestro', share: 0.65 },
 ];
 
 export const TOP_RANK = RANKS.length - 1;

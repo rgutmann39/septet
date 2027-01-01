@@ -11,6 +11,8 @@ import { lookupDefinition, lookupPicture } from './lookup.js';
 
 const STORE_KEY = 'septet.v1';
 const MAX_ENTRY = 19;
+// How far outside a letter's edge a tap still counts for it, in pixels.
+const NEAR_MISS = 26;
 const ARCHIVE_DAYS = 60;
 
 const $ = (id) => document.getElementById(id);
@@ -223,8 +225,27 @@ function renderBoard() {
   board.append(tile(puzzle.center, 'center', 50, 50));
   outer.forEach((letter, i) => {
     const angle = ((-90 + 60 * i) * Math.PI) / 180;
-    board.append(tile(letter, 'outer', 50 + 34 * Math.cos(angle), 50 + 34 * Math.sin(angle)));
+    board.append(tile(letter, 'outer', 50 + 34.5 * Math.cos(angle), 50 + 34.5 * Math.sin(angle)));
   });
+}
+
+/**
+ * A tap that lands between the letters, or just outside them, counts for the
+ * nearest one. Taps well clear of every letter (the board's corners) do nothing.
+ */
+function tapBoard(event) {
+  if (event.target.closest('.tile')) return; // a direct hit has its own handler
+  let nearest = null;
+  let best = Infinity;
+  for (const tile of $('board').querySelectorAll('.tile')) {
+    const box = tile.getBoundingClientRect();
+    const radius = box.width / 2;
+    const gap = Math.hypot(event.clientX - box.left - radius, event.clientY - box.top - radius) - radius;
+    if (gap < best) [nearest, best] = [tile, gap];
+  }
+  if (!nearest || best > NEAR_MISS) return;
+  nearest.animate([{ scale: 1 }, { scale: 0.92 }, { scale: 1 }], 160);
+  nearest.click();
 }
 
 function renderEntry() {
@@ -969,6 +990,8 @@ function bindEvents() {
     $('dlg-archive').close();
     newPuzzle();
   };
+
+  $('board').addEventListener('click', tapBoard);
 
   $('found-toggle').onclick = () => {
     const open = $('found').classList.toggle('open');
