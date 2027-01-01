@@ -167,7 +167,7 @@ h1 {
 .found { grid-area: found; position: relative; }
 .play { grid-area: play; display: flex; flex-direction: column; align-items: center; }
 
-@media (min-width: 860px) {
+@media (min-width: 860px) and (min-height: 501px) {
   .game {
     grid-template-areas: "play status" "play found";
     grid-template-columns: minmax(340px, 1fr) minmax(340px, 440px);
@@ -281,7 +281,7 @@ h1 {
   background: var(--surface);
 }
 
-@media (min-width: 860px) {
+@media (min-width: 860px) and (min-height: 501px) {
   .found {
     align-self: start;
     border: 1px solid var(--line);
@@ -328,7 +328,7 @@ h1 {
   justify-content: center;
   min-height: 56px;
   max-width: 100%;
-  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  font-size: clamp(1.2rem, 6.5vw, 2.1rem);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -351,7 +351,10 @@ h1 {
   width: min(84vw, 320px);
   aspect-ratio: 1;
   margin: 6px 0 14px;
+  touch-action: manipulation;
 }
+/* Catches taps just outside the letters; see tapBoard in app.js. */
+.board::after { content: ""; position: absolute; inset: -6px -14px -8px; }
 .board::before {
   content: "";
   position: absolute;
@@ -362,7 +365,8 @@ h1 {
 
 .tile {
   position: absolute;
-  width: 29%;
+  z-index: 1;
+  width: 31%;
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
@@ -379,7 +383,7 @@ h1 {
   user-select: none;
   -webkit-user-select: none;
 }
-.tile.center { width: 32%; background: var(--accent); color: var(--accent-ink); }
+.tile.center { width: 33%; background: var(--accent); color: var(--accent-ink); }
 .tile:active { transform: translate(-50%, -50%) scale(0.92); }
 .board.shuffling .outer { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
 
@@ -404,6 +408,102 @@ h1 {
 .pill:disabled { opacity: 0.55; }
 
 .load-error { max-width: 520px; margin: 48px auto; padding: 0 20px; text-align: center; }
+
+/* ------------------------------------------------------- small screens -- */
+/* The game fits the screen, so the page only scrolls while the found words
+   are open. The board takes whatever height the rest leaves. */
+
+@media (max-width: 859.98px), (max-height: 500.98px) {
+  body { display: flex; flex-direction: column; }
+  .masthead { flex: none; gap: 4px 24px; padding-top: 8px; padding-bottom: 6px; }
+  .game {
+    flex: 1;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    padding-top: 10px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  /* A failed load shows its message in place of the empty game. */
+  .game[data-loading]:has(+ .load-error:not([hidden])) { display: none; }
+}
+
+@media (max-width: 859.98px) and (min-height: 501px) {
+  .play {
+    --toast: 34px;
+    --entry: 46px;
+    --controls: 70px; /* with the board's own margins */
+    container-type: size;
+    justify-content: center;
+    width: 100%;
+    min-height: 280px;
+  }
+  .game { grid-template-rows: auto auto minmax(280px, 1fr); }
+  .found.open + .play { min-height: max(280px, 100dvh - 248px); }
+  .toast-slot { flex: none; height: var(--toast); }
+  .entry { flex: none; height: var(--entry); min-height: 0; }
+  .controls { flex: none; }
+  .board { flex: none; width: min(88vw, 350px, 100cqh - var(--toast) - var(--entry) - var(--controls)); }
+}
+
+/* Short phones: give the letters all the height we can. Messages float over the
+   row above, and points to the next rank are a tap away in the ranks dialog. */
+@media (max-width: 859.98px) and (min-height: 501px) and (max-height: 640px) {
+  .game { gap: 6px; padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .next-rank { display: none; }
+  .found-toggle { padding: 7px 12px; }
+  .play { --toast: 0px; --entry: 42px; --controls: 60px; }
+  .found.open + .play { min-height: max(280px, 100dvh - 199px); }
+  .board { margin: 4px 0 8px; }
+  .toast-slot { position: relative; z-index: 2; align-content: end; }
+}
+
+/* A phone on its side: the word and controls on the left, letters on the right. */
+@media (max-height: 500.98px) {
+  .masthead {
+    flex-wrap: nowrap;
+    height: 44px;
+    padding: 0 max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+  }
+  .brand { flex: none; }
+  .logo { width: 26px; height: 26px; }
+  h1 { font-size: 1.3rem; }
+  .dateline { white-space: nowrap; }
+  .toolbar { min-width: 0; margin: 0; }
+
+  .game {
+    --board: max(170px, min(100dvh - 68px, 46vw, 380px));
+    grid-template-areas: "status board" "entry board" "controls board" "found board";
+    grid-template-columns: minmax(0, 1fr) var(--board);
+    grid-template-rows: auto minmax(44px, 1fr) auto auto;
+    gap: 6px clamp(16px, 4vw, 48px);
+    max-width: 900px;
+    padding: 10px max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  /* Lets the parts of the play area take their own places in the grid. */
+  .play { display: contents; }
+  .next-rank { margin-top: 4px; }
+  .toast-slot { grid-area: status; z-index: 2; align-self: end; height: 30px; pointer-events: none; }
+  .entry { grid-area: entry; min-height: 44px; font-size: clamp(1.1rem, 3.4vw, 2rem); }
+  .controls { grid-area: controls; justify-content: center; }
+  .pill { min-height: 44px; }
+  .pill.small { min-height: 36px; }
+  .pill.round { width: 44px; }
+  .found-toggle { padding: 7px 12px; }
+  .board { grid-area: board; align-self: start; width: var(--board); margin: 0; }
+  .tile { font-size: calc(var(--board) * 0.095); }
+
+  .card-figure { height: 100px; }
+  .card-body { max-height: calc(100dvh - 130px); overflow-y: auto; }
+}
+
+/* Hold the page still while the found words are closed. Left off on screens
+   too small to fit the game, where scrolling is the only way to reach it all. */
+@media (max-width: 859.98px) and (min-height: 540px),
+  (max-height: 500.98px) and (min-height: 280px) and (min-width: 540px) {
+  html:not(:has(.found.open)),
+  html:not(:has(.found.open)) body { overflow: hidden; overscroll-behavior: none; }
+}
 
 /* ------------------------------------------------------------- dialogs -- */
 

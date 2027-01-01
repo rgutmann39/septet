@@ -53,12 +53,12 @@ test('checkGuess accepts answers in any letter case', () => {
   assert.deepEqual(checkGuess(puzzle, [], 'TYPICAL'), { ok: true, word: 'typical', points: 14, septet: true });
 });
 
-test('rank table rises strictly and tops out at 70% of the points', () => {
+test('rank table rises strictly and tops out at 65% of the points', () => {
   for (const total of [20, 56, 70, 100, 187, 260, 386]) {
     const table = rankTable(total);
     assert.equal(table.length, RANKS.length);
     assert.equal(table[0].score, 0);
-    assert.equal(table[TOP_RANK].score, Math.round(total * 0.7));
+    assert.equal(table[TOP_RANK].score, Math.round(total * 0.65));
     assert.equal(table[TOP_RANK].name, 'Maestro');
     for (let i = 1; i < table.length; i++) assert.ok(table[i].score > table[i - 1].score, `total ${total}`);
   }
@@ -69,8 +69,8 @@ test('rankIndex follows the table', () => {
   assert.equal(rankIndex(4, 200), 1);    // 2%
   assert.equal(rankIndex(109, 200), 7);  // just short of 55%
   assert.equal(rankIndex(110, 200), 8);
-  assert.equal(rankIndex(139, 200), 8);  // just short of 70%
-  assert.equal(rankIndex(140, 200), TOP_RANK);
+  assert.equal(rankIndex(129, 200), 8);  // just short of 65%
+  assert.equal(rankIndex(130, 200), TOP_RANK);
   assert.equal(rankIndex(200, 200), TOP_RANK);
 });
 
