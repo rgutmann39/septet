@@ -2,7 +2,7 @@
 
 import {
   EXTRA_KEEP_DAYS, RANKS, TOP_RANK, checkGuess, createPuzzle, dateKey, daysBetween, hintTables, isDateKey,
-  isPlayable, isSeptet, parsePuzzleKey, pickFromPool, pruneExtras, puzzleIndexFor, rankIndex,
+  isPlayable, isSeptet, missedWords, parsePuzzleKey, pickFromPool, pruneExtras, puzzleIndexFor, rankIndex,
   rankTable, scoreOf, shiftDateKey, shuffled,
 } from './core.js';
 import { pronounce, stopPronouncing } from './audio.js';
@@ -406,6 +406,7 @@ const fillers = {
   yesterday: fillYesterday,
   stats: fillStats,
   archive: fillArchive,
+  missed: fillMissed,
 };
 
 function showDialog(name) {
@@ -731,6 +732,57 @@ function fillExtras() {
   }
   $('extra-empty').hidden = list.children.length > 0;
   $('extra-note').textContent = `Extra puzzles are kept on this device for ${EXTRA_KEEP_DAYS} days after the last word you find in them.`;
+}
+
+/**
+ * The puzzles Most Missed counts: those in Past puzzles with a word found.
+ * Ones still in play are held back, because listing their missing words would
+ * give answers away: today's daily puzzle, an extra puzzle with a word found
+ * today, and whatever is on screen. Revealing a puzzle's answers ends the wait.
+ */
+function missedSources() {
+  const counted = [];
+  let held = 0;
+  const add = (letters, saved, inPlay) => {
+    if (inPlay && !saved.v) held += 1;
+    else counted.push({ letters, found: saved.w });
+  };
+  for (const [date, day] of Object.entries(store.days)) {
+    if (!isDateKey(date) || !day?.w?.length) continue;
+    const age = daysBetween(date, today);
+    if (age < 0 || age >= ARCHIVE_DAYS || day.l !== lettersFor(date)) continue;
+    add(day.l, day, age === 0 || date === viewDate);
+  }
+  for (const [key, saved] of Object.entries(pruneExtras(store.extra))) {
+    add(key, saved, key === viewKey || dateKey(new Date(saved.u)) === today);
+  }
+  return { counted, held };
+}
+
+/** Worked out only when the dialog opens, so it costs the rest of the page nothing. */
+function fillMissed() {
+  const { counted, held } = missedSources();
+  const rows = missedWords(counted, dictionary);
+  $('missed-lede').textContent = rows.length
+    ? `${plural(rows.length, 'word')} missed across ${plural(counted.length, 'puzzle')}. Tap a word for its meaning.`
+    : counted.length ? 'You have not missed a single word.'
+      : 'Nothing to show yet. Words you miss are listed here once a puzzle is over.';
+  $('missed-held').hidden = !held;
+  $('missed-held').textContent = `${plural(held, 'puzzle')} still in play ${held === 1 ? 'is' : 'are'} left out, `
+    + 'so this list does not give answers away.';
+  $('missed-table').hidden = !rows.length;
+  const count = (n, label) => el('span', { className: 'missed-count' },
+    String(n), el('span', { className: 'visually-hidden', textContent: ` ${label}` }));
+  $('missed-list').replaceChildren(...rows.map(({ word, missed, found: times }, i) => {
+    const button = wordButton(word);
+    button.dataset.word = word;
+    return el('li', {},
+      el('span', { className: 'missed-rank', textContent: i + 1 }),
+      button,
+      count(missed, 'missed'),
+      count(times, 'found'));
+  }));
+  $('dlg-missed').querySelector('.dialog-body').scrollTop = 0;
 }
 
 // -------------------------------------------------------------- word card --

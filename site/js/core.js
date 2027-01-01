@@ -140,6 +140,39 @@ export function hintTables(answers, found) {
   };
 }
 
+/**
+ * The words missed most often across several puzzles. `played` is a list of
+ * { letters, found }: a puzzle's letters, centre first, and the words found in
+ * it. Returns [{ word, missed, found }] for every word missed at least once:
+ * most missed first, then shortest, then alphabetical.
+ *
+ * One pass over the dictionary, working out each word's letters once, so it
+ * stays quick however many puzzles there are (no createPuzzle for each).
+ */
+export function missedWords(played, dictionary) {
+  const puzzles = played.map(({ letters, found }) => ({
+    centerBit: letterMask(letters[0]),
+    banned: ~letterMask(letters),
+    found: new Set(found),
+  }));
+  const rows = [];
+  if (!puzzles.length) return rows;
+  for (const word of dictionary) {
+    const mask = letterMask(word);
+    let missed = 0;
+    let found = 0;
+    for (const puzzle of puzzles) {
+      if (!(mask & puzzle.centerBit) || mask & puzzle.banned) continue;
+      if (puzzle.found.has(word)) found += 1;
+      else missed += 1;
+    }
+    if (missed) rows.push({ word, missed, found });
+  }
+  return rows.sort((a, b) => b.missed - a.missed
+    || a.word.length - b.word.length
+    || (a.word < b.word ? -1 : 1));
+}
+
 // ---------------------------------------------------------------- dates ----
 
 /** Local calendar date as 'YYYY-MM-DD'. */

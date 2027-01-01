@@ -41,6 +41,7 @@
       <button type="button" data-open="stats">Stats</button>
       <button type="button" id="btn-new">New puzzle</button>
       <button type="button" data-open="archive">Past puzzles</button>
+      <button type="button" data-open="missed">Most Missed</button>
       <button type="button" data-open="help">How to play</button>
       <button type="button" id="theme-toggle" class="icon-button" aria-label="Switch between light and dark">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z" fill="currentColor"/><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -129,6 +130,7 @@
       <p>Tap the letters or type. <kbd>Enter</kbd> submits, <kbd>Backspace</kbd> deletes, <kbd>Space</kbd> shuffles. A new puzzle arrives every day at midnight, and your progress is saved on this device.</p>
       <h3>More puzzles</h3>
       <p><strong>New puzzle</strong> gives you an extra one whenever you like. Extra puzzles you have found a word in are listed under <strong>Past puzzles</strong> for two weeks after you last play them. <strong>Copy link</strong> under the title gives a link to the puzzle you are playing: anyone who opens it gets the same letters.</p>
+      <p><strong>Most Missed</strong> ranks the words you have missed most often across your puzzles. A puzzle counts once its day is over, or once you reveal its answers.</p>
       <h3>Stuck?</h3>
       <p>Open <strong>Answers</strong> to reveal every word in the puzzle you are playing. It asks first, so you cannot spoil it by accident. You can keep playing afterwards, and the day is marked as revealed.</p>
       <h3>Meanings and pictures</h3>
@@ -204,6 +206,18 @@
       <h3>Daily puzzles</h3>
       <p class="lede">Catch up on a day you missed. Progress on each puzzle is saved separately.</p>
       <ul class="archive-list" id="archive-list"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-missed" aria-labelledby="missed-title">
+    <form method="dialog" class="dialog-head"><h2 id="missed-title">Most Missed</h2><button class="dialog-close" aria-label="Close">&times;</button></form>
+    <div class="dialog-body">
+      <p class="lede" id="missed-lede"></p>
+      <p class="fine-print" id="missed-held" hidden></p>
+      <div id="missed-table">
+        <div class="missed-head" aria-hidden="true"><span>#</span><span>Word</span><span>Missed</span><span>Found</span></div>
+        <ol class="missed-list" id="missed-list"></ol>
+      </div>
     </div>
   </dialog>
 

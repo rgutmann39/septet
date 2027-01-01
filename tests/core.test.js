@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   EXTRA_KEEP_DAYS, RANKS, TOP_RANK, checkGuess, createPuzzle, dateKey, daysBetween, hintTables, isDateKey,
-  isPlayable, isSeptet, parsePuzzleKey, pickFromPool, pruneExtras, puzzleIndexFor, rankIndex,
+  isPlayable, isSeptet, missedWords, parsePuzzleKey, pickFromPool, pruneExtras, puzzleIndexFor, rankIndex,
   rankTable, scoreOf, shiftDateKey, shuffled, wordPoints,
 } from '../site/js/core.js';
 import { EFFECTS, celebrationPlan } from '../site/js/fx.js';
@@ -167,4 +167,28 @@ test('pruneExtras keeps puzzles with a word found in the last 14 days', () => {
   assert.deepEqual(Object.keys(kept).sort(), ['abcdefg', 'hijklmn']);
   assert.equal(EXTRA_KEEP_DAYS, 14);
   assert.deepEqual(pruneExtras(undefined, now), {});
+});
+
+test('missedWords ranks by times missed, then length, then alphabet', () => {
+  const played = [
+    { letters: 'pacilty', found: ['clap', 'typical'] },
+    { letters: 'pacilty', found: ['clap', 'pact', 'not-a-word'] },
+    { letters: 'tpacily', found: ['pita'] }, // centre T: no clap or clip
+  ];
+  assert.deepEqual(missedWords(played, WORDS.filter((word) => word.length >= 4)), [
+    { word: 'capital', missed: 3, found: 0 },
+    { word: 'atypical', missed: 3, found: 0 },
+    { word: 'typically', missed: 3, found: 0 },
+    { word: 'clip', missed: 2, found: 0 },
+    { word: 'pact', missed: 2, found: 1 },
+    { word: 'pita', missed: 2, found: 1 },
+    { word: 'typical', missed: 2, found: 1 },
+    { word: 'tail', missed: 1, found: 0 },
+  ]);
+  assert.deepEqual(missedWords([], WORDS), []);
+});
+
+test('missedWords agrees with createPuzzle on which words belong', () => {
+  const missed = missedWords([{ letters: 'pacilty', found: ['clap'] }], WORDS.filter((word) => word.length >= 4));
+  assert.deepEqual(missed.map((row) => row.word).sort(), puzzle.answers.filter((word) => word !== 'clap'));
 });
